@@ -7,7 +7,6 @@ app.use(express.urlencoded({extended:true}))
 
 
 
-
 const users=[];
 
 
@@ -24,24 +23,32 @@ app.get('/login',(req,res)=>{
     res.render("login")
 })
 
-app.post('/login',(req,res)=>{
-    const {username,password} = req.body
-    console.log(req.body)
+app.post("/login", async (req, res) => {
 
+    const { username, password } = req.body;
 
+    const user = users.find((user) => {
+        return user.username === username;
+    });
 
-const user=users.find((user)=>{
-       return  user.username === username
-
-})
     if (!user) {
-        return res.send("user not found");
+        return res.send("User not found");
     }
 
-    console.log(user);
+    const isMatch = await bcrypt.compare(
+        password,
+        user.password
+    );
 
-    res.send("user found");
+    if (!isMatch) {
+        return res.send("Wrong password");
+    }
+
+    res.send("Login successful");
 });
+
+
+
 
 app.post('/signup',async (req,res)=>{
     const {username,password} = req.body
